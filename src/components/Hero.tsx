@@ -80,8 +80,7 @@ export function Hero({ reducedMotion }: { reducedMotion: boolean }) {
             </h1>
 
             <p className="mt-6 max-w-lg text-lg leading-relaxed font-medium text-ice/90">
-              {profile.tagline} Full-stack work from React interfaces to NestJS services, databases,
-              containers and the server they end up on.
+              {profile.tagline}
             </p>
 
             <div className="pointer-events-auto mt-9 flex flex-wrap items-center gap-3">

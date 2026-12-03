@@ -288,92 +288,6 @@ function Track({ quality, moving }: { quality: "high" | "lite"; moving: boolean 
   );
 }
 
-// The full "lights out and away we go" sequence, replayed on a loop over the start line.
-// Lamps come on one by one and stay on, all five hold red together, then everything goes dark.
-const LAMP_OFFSETS = [-3.4, -1.7, 0, 1.7, 3.4];
-const LIGHT_CYCLE = 6.4;
-const LIGHT_FIRST = 1.1;
-const LIGHT_STEP = 0.62;
-const LIGHTS_OUT = LIGHT_FIRST + (LAMP_OFFSETS.length - 1) * LIGHT_STEP + 1.3;
-
-function lampLevel(index: number, elapsed: number) {
-  const t = elapsed % LIGHT_CYCLE;
-  return t >= LIGHT_FIRST + index * LIGHT_STEP && t < LIGHTS_OUT ? 1 : 0;
-}
-
-function Lamp({ index, offset, animate }: { index: number; offset: number; animate: boolean }) {
-  const core = useRef<THREE.MeshBasicMaterial>(null);
-  const halo = useRef<THREE.MeshBasicMaterial>(null);
-
-  useFrame(({ clock }) => {
-    // Held red when the scene is parked, so the gantry still reads as start lights.
-    const lit = animate ? lampLevel(index, clock.elapsedTime) : 1;
-    if (core.current) core.current.color.setRGB(0.13 + 0.87 * lit, 0.04 + 0.16 * lit, 0.04 + 0.04 * lit);
-    if (halo.current) halo.current.opacity = 0.62 * lit;
-  });
-
-  return (
-    <group position={[0, 2.36, offset]}>
-      <mesh position={[0, 0.42, 0]}>
-        <boxGeometry args={[0.09, 0.7, 0.09]} />
-        <meshStandardMaterial color="#0b1018" roughness={0.6} metalness={0.5} />
-      </mesh>
-      {/* Spheres rather than housings, so the lamps glow from every viewing angle. */}
-      <mesh>
-        <sphereGeometry args={[0.2, 18, 14]} />
-        <meshBasicMaterial ref={core} toneMapped={false} />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[0.36, 14, 12]} />
-        <meshBasicMaterial
-          ref={halo}
-          color="#ff3a1e"
-          transparent
-          opacity={0}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-function StartLights({ a, animate }: { a: number; animate: boolean }) {
-  const [x, z] = arcXZ(TRACK_R, a);
-  const spill = useRef<THREE.PointLight>(null);
-
-  useFrame(({ clock }) => {
-    if (!spill.current) return;
-    if (!animate) {
-      spill.current.intensity = 6 + LAMP_OFFSETS.length * 26;
-      return;
-    }
-    const t = clock.elapsedTime;
-    const lit = LAMP_OFFSETS.reduce((sum, _, index) => sum + lampLevel(index, t), 0);
-    spill.current.intensity = 6 + lit * 26;
-  });
-
-  return (
-    <group position={[x, 0, z]} rotation-y={a}>
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[0, 1.45, side * (TRACK_HALF_WIDTH + 1.2)]}>
-          <boxGeometry args={[0.3, 2.9, 0.3]} />
-          <meshStandardMaterial color="#0a0e17" roughness={0.55} metalness={0.6} />
-        </mesh>
-      ))}
-      <mesh position={[0, 2.92, 0]}>
-        <boxGeometry args={[0.34, 0.3, (TRACK_HALF_WIDTH + 1.2) * 2]} />
-        <meshStandardMaterial color="#0a0e17" roughness={0.55} metalness={0.6} />
-      </mesh>
-      {LAMP_OFFSETS.map((offset, index) => (
-        <Lamp key={offset} index={index} offset={offset} animate={animate} />
-      ))}
-      <pointLight ref={spill} position={[0, 2.2, 0]} color="#ff2a12" distance={16} decay={2} />
-    </group>
-  );
-}
-
 // Ordered near-to-far so the lite build's three flags are the ones actually in shot, and spaced for
 // the dolly's wider, more head-on angle.
 const FLAG_A = [-0.05, -0.14, -0.23, -0.32, -0.41, -0.5];
@@ -568,7 +482,6 @@ function Rig({ reducedMotion, quality }: { reducedMotion: boolean; quality: "hig
       <group position={[0, 0.02, 0]}>
         <RaceCar speed={moving ? TRACK_SPEED : 0} blurSamples={moving && quality === "high" ? 4 : 0} />
         <Track quality={quality} moving={moving} />
-        <StartLights a={-0.05} animate={moving} />
         <MarshalFlags count={quality === "high" ? 6 : 3} animate={moving} />
         <SweepingLight animate={moving} />
       </group>
@@ -576,7 +489,7 @@ function Rig({ reducedMotion, quality }: { reducedMotion: boolean; quality: "hig
       {quality === "high" ? (
         <>
           {/* Sits just above the painted markings and reaches only 1.4 upward, so the shadow is the
-              car itself rather than the gantry, flags and barrier standing over the road. */}
+              car itself rather than the flags and barrier standing over the road. */}
           <ContactShadows position={[0, 0.0236, 0]} opacity={0.72} scale={16} blur={2.6} far={1.4} resolution={512} color="#01030a" />
           <mesh rotation-x={-Math.PI / 2} position={[0, -0.06, 0]}>
             <planeGeometry args={[70, 70]} />

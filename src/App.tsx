@@ -3,7 +3,7 @@ import { Hero } from "@/components/Hero";
 import { Profile } from "@/components/Profile";
 import { Skills } from "@/components/Skills";
 import { Stints } from "@/components/Stints";
-import { Pipeline } from "@/components/Pipeline";
+import { Projects } from "@/components/Projects";
 import { Contact } from "@/components/Contact";
 import { SiteFooter } from "@/components/SiteFooter";
 import { usePrefersReducedMotion } from "@/hooks/use-site";
@@ -27,7 +27,7 @@ export default function App() {
         <Profile />
         <Skills />
         <Stints />
-        <Pipeline />
+        <Projects />
         <Contact />
       </main>
 

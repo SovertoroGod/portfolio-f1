@@ -9,7 +9,7 @@ export const NAV = [
   { id: "profile", label: "Profile" },
   { id: "stack", label: "Stack" },
   { id: "stints", label: "Stints" },
-  { id: "pipeline", label: "Pipeline" },
+  { id: "projects", label: "Projects" },
   { id: "contact", label: "Contact" },
 ];
 

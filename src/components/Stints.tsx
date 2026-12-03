@@ -17,8 +17,12 @@ export function Stints() {
           {stints.map((stint, index) => {
             const live = stint.to === null;
             return (
-              <Reveal key={stint.team} delay={index * 90}>
-                <li className="group relative pb-14 pl-8 last:pb-0 sm:pl-12">
+              <Reveal
+                key={stint.team}
+                delay={index * 90}
+                className={index === stints.length - 1 ? undefined : "pb-24 sm:pb-32"}
+              >
+                <li className="group relative pl-8 sm:pl-12">
                   <span
                     aria-hidden
                     className={`absolute top-2 -left-[7px] size-3.5 rotate-45 border transition-colors duration-300 ${
