@@ -1,22 +1,33 @@
+import { useCallback, useState } from "react";
 import { HeroScene } from "@/three/HeroScene";
 import { Cta, GitHubMark } from "@/components/Cta";
 import { marqueeSkills, profile, heroReadout } from "@/site-data";
 import { useProgress } from "@react-three/drei";
 import { ArrowDown, Download, Gauge } from "lucide-react";
 
-function ModelStatus() {
-  const { active, progress } = useProgress();
-  if (!active) return null;
+// Covers the empty scene until the GLB and textures are in, so the hero never shows a void.
+function SceneLoader({ progress, ready }: { progress: number; ready: boolean }) {
   return (
-    <div className="absolute right-4 bottom-24 z-20 w-44 sm:right-8 sm:w-56">
-      <p className="text-right font-mono text-[0.62rem] tracking-[0.24em] text-rb-yellow uppercase">
-        Loading the RB22 · {Math.round(progress)}%
-      </p>
-      <div className="mt-2 h-[3px] w-full bg-line">
-        <div
-          className="h-full bg-linear-to-r from-rb-red to-rb-yellow transition-[width] duration-200"
-          style={{ width: `${progress}%` }}
-        />
+    <div
+      aria-hidden
+      className={`absolute inset-0 z-[2] flex items-center justify-center bg-navy-950 transition-opacity duration-700 ease-out lg:justify-end lg:pr-[16%] ${
+        ready ? "pointer-events-none opacity-0" : "opacity-100"
+      }`}
+    >
+      <div className="flex w-64 flex-col items-start px-6 sm:w-80">
+        <span className="stripes h-2 w-24 opacity-80" />
+        <p className="mt-5 font-mono text-[0.62rem] tracking-[0.28em] text-rb-yellow uppercase">
+          Loading the RB22
+        </p>
+        <div className="mt-3 h-[3px] w-full bg-line">
+          <div
+            className="h-full bg-linear-to-r from-rb-red to-rb-yellow transition-[width] duration-200"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <p className="mt-3 font-mono text-[0.62rem] tracking-[0.28em] text-steel">
+          {Math.round(progress)}%
+        </p>
       </div>
     </div>
   );
@@ -55,11 +66,15 @@ function Readout() {
 }
 
 export function Hero({ reducedMotion }: { reducedMotion: boolean }) {
+  const { progress } = useProgress();
+  const [sceneReady, setSceneReady] = useState(false);
+  const handleSceneReady = useCallback(() => setSceneReady(true), []);
+
   return (
     <section id="top" className="relative isolate min-h-[100svh] overflow-hidden">
-      <HeroScene reducedMotion={reducedMotion} />
+      <HeroScene reducedMotion={reducedMotion} onReady={handleSceneReady} />
       <Scrim />
-      <ModelStatus />
+      <SceneLoader progress={progress} ready={sceneReady} />
 
       <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] max-w-[1400px] flex-col justify-between px-4 pt-24 pb-32 sm:px-8">
         <div className="flex flex-1 items-center">

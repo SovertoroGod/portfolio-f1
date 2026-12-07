@@ -520,7 +520,21 @@ function Rig({ reducedMotion, quality }: { reducedMotion: boolean; quality: "hig
   );
 }
 
-export function HeroScene({ reducedMotion }: { reducedMotion: boolean }) {
+// Fires once the Suspense boundary has resolved, i.e. the GLB and textures are in.
+function ReadySignal({ onReady }: { onReady?: () => void }) {
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
+  return null;
+}
+
+export function HeroScene({
+  reducedMotion,
+  onReady,
+}: {
+  reducedMotion: boolean;
+  onReady?: () => void;
+}) {
   const [active, setActive] = useState(true);
   const container = useRef<HTMLDivElement>(null);
   const quality = useMemo(
@@ -547,6 +561,10 @@ export function HeroScene({ reducedMotion }: { reducedMotion: boolean }) {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!webgl) onReady?.();
+  }, [webgl, onReady]);
+
   if (!webgl) {
     return (
       <div className="absolute inset-0" aria-hidden>
@@ -571,6 +589,7 @@ export function HeroScene({ reducedMotion }: { reducedMotion: boolean }) {
           <fog attach="fog" args={["#03060f", 16, 46]} />
           <Rig reducedMotion={reducedMotion} quality={quality} />
           <TrackDolly animate={!reducedMotion} quality={quality} />
+          <ReadySignal onReady={onReady} />
         </Suspense>
       </Canvas>
     </div>
