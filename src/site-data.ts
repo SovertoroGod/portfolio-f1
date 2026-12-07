@@ -33,6 +33,7 @@ export const profile = {
     "Lately, the focus is agentic AI — LLM chat models, RAG pipelines, tool calling, and MCP servers built with LangChain — wiring AI directly into the product workflow instead of leaving it as a standalone chat box.",
   ],
   location: "Myanmar",
+  degree: "Bachelor of Computer Science (Pyay)",
   availability: "Working at Mingalar Mon Group Co., Ltd.",
   email: "waiyanshine465@gmail.com",
   phone: "+95 9 2623 88707",

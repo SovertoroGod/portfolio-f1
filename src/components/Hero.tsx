@@ -94,6 +94,10 @@ export function Hero({ reducedMotion }: { reducedMotion: boolean }) {
               </span>
             </h1>
 
+            <p className="mt-4 font-mono text-[0.72rem] tracking-[0.24em] text-steel uppercase">
+              {profile.degree}
+            </p>
+
             <p className="mt-6 max-w-lg text-lg leading-relaxed font-medium text-ice/90">
               {profile.tagline}
             </p>

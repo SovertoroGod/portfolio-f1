@@ -8,6 +8,7 @@ const totalMonths = stints.reduce((sum, stint) => sum + monthsBetween(stint.from
 
 const spec = [
   { label: "Role", value: profile.role },
+  { label: "Degree", value: profile.degree },
   { label: "Base", value: profile.location },
   { label: "Current seat", value: `${current.team} · since ${formatDate(current.from)}` },
   { label: "Track record", value: `${formatMonths(totalMonths)} across ${stints.length} teams` },
