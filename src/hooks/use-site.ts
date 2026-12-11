@@ -20,23 +20,31 @@ export function useActiveSection(ids: string[]) {
   const [active, setActive] = useState(ids[0] ?? "");
 
   useEffect(() => {
-    const sections = ids
+    const nodes = ids
       .map((id) => document.getElementById(id))
       .filter((node): node is HTMLElement => node !== null);
-    if (!sections.length || typeof IntersectionObserver === "undefined") return;
+    if (!nodes.length) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
-      },
-      { threshold: [0.25, 0.6], rootMargin: "-20% 0px -55% 0px" },
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [ids]);
+    // A section owns the nav once its top passes the reading anchor. Ratio-based
+    // intersection never fires for sections taller than the observer band.
+    const update = () => {
+      const anchor = window.innerHeight * 0.28;
+      let current = nodes[0].id;
+      for (const node of nodes) {
+        if (node.getBoundingClientRect().top <= anchor) current = node.id;
+      }
+      setActive(current);
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids.join("|")]);
 
   return active;
 }
